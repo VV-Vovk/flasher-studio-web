@@ -13,7 +13,33 @@ const server=createServer(async(req,res)=>{try{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;try{
  browser=await chromium.launch({headless:true});
- const page=await browser.newPage({viewport:{width:430,height:900},serviceWorkers:'block'});
+ // Fresh browser contexts: detect language without creating a stored preference.
+ const startupOrigin='http://127.0.0.1:'+server.address().port;
+ for(const [browserLocale,expected,label] of [['de-DE','de','Einstellungen'],['de-CH','de','Einstellungen'],['en-GB','en','Settings'],['ru-RU','ru','Настройки'],['fr-FR','en','Settings']]){
+  const fresh=await browser.newContext({locale:browserLocale,viewport:{width:430,height:900},serviceWorkers:'block'});
+  const p=await fresh.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.goto(startupOrigin);
+  await p.locator('#nav button[data-view=settings]').click();
+  assert.equal(await p.locator('html').getAttribute('lang'),expected);
+  assert.equal(await p.locator('#settings h1').textContent(),label);
+  assert.equal(await p.locator('#fsLanguage').inputValue(),expected);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('flasher-studio.ui-language.v1')),null);
+  const manual=expected==='ru'?'de':'ru';
+  await p.locator('#fsLanguage').selectOption(manual);
+  await p.reload();
+  await p.locator('#nav button[data-view=settings]').click();
+  assert.equal(await p.locator('html').getAttribute('lang'),manual);
+  assert.equal(await p.locator('#fsLanguage').inputValue(),manual);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('flasher-studio.ui-language.v1')),manual);
+  assert.deepEqual(errs,[]);
+  await fresh.close();
+ }
+ const secondary=await browser.newContext({locale:'fr-FR',serviceWorkers:'block'});
+ await secondary.addInitScript(()=>Object.defineProperty(navigator,'languages',{get:()=>['fr-FR','de-AT','en-GB']}));
+ const secondaryPage=await secondary.newPage();await secondaryPage.goto(startupOrigin);
+ assert.equal(await secondaryPage.locator('html').getAttribute('lang'),'de');
+ await secondary.close();
+ const page=await browser.newPage({locale:'ru-RU',viewport:{width:430,height:900},serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port);
  await page.locator('#nav button[data-view=settings]').click();

@@ -8,7 +8,21 @@ const fsLocale = (() => {
   const prefix='\uE100'+nonce+':', suffix='\uE101', slotStart='\uE102'+nonce+':', slotEnd='\uE103';
   const re=new RegExp(prefix+'(\\d+)'+suffix,'g'), slotRe=new RegExp(slotStart+'(\\d+)'+slotEnd,'g');
   const supported=v=>['ru','en','de'].includes(v)?v:'ru';
-  function load(storage){try{return supported(storage.getItem(KEY));}catch{return 'ru';}}
+  // Match browser language preferences in order, ignoring regional variants.
+  // Never save an automatically detected language as a manual preference.
+  function detect(languages=globalThis.navigator?.languages,primary=globalThis.navigator?.language){
+    const preferences=[...(Array.isArray(languages)?languages:[]),primary];
+    for(const value of preferences){
+      if(typeof value!=='string')continue;
+      const base=value.trim().toLowerCase().split(/[-_]/)[0];
+      if(['ru','en','de'].includes(base))return base;
+    }
+    return 'en';
+  }
+  function load(storage,languages,primary){
+    try{const saved=storage?.getItem(KEY);if(['ru','en','de'].includes(saved))return saved;}catch{}
+    return detect(languages,primary);
+  }
   function save(storage,v){try{storage.setItem(KEY,supported(v));return true;}catch{return false;}}
   function translate(source,lang){return lang==='ru'?source:(Object.hasOwn(MESSAGES,source)?MESSAGES[source][supported(lang)]:undefined)??source;}
   let language='ru', observer;
@@ -111,7 +125,12 @@ const fsLocale = (() => {
     for(const r of attributes){if(!r.element.isConnected||r.element.getAttribute(r.name)!==r.last){attributes.delete(r);continue;}renderAttr(r.element,r.name,r.source);}
     document.dispatchEvent(new Event('fs-language-change'));
   }
-  function capture(){scan(document.body,true);}
+  function capture(){
+    let storage;try{storage=globalThis.localStorage;}catch{}
+    language=load(storage);
+    document.documentElement.lang=language;
+    scan(document.body,true);
+  }
   function start(storage){
     const selector=document.getElementById('fsLanguage');if(!selector)return;
     selector.value=load(storage);apply(selector.value);
@@ -124,6 +143,6 @@ const fsLocale = (() => {
     selector.addEventListener('change',()=>{save(storage,selector.value);apply(selector.value);});
     scan(document.body);
   }
-  return {capture,start,translate,load,save,supported,mark,msg,html,htmlStatic,decode,sourceText,rawText,sourceAttr,setText,appendText,setHTML,insertHTML,setAttr,setProperty,option,createText,errorMessage,confirm:confirmMessage,language:()=>language};
+  return {capture,start,translate,detect,load,save,supported,mark,msg,html,htmlStatic,decode,sourceText,rawText,sourceAttr,setText,appendText,setHTML,insertHTML,setAttr,setProperty,option,createText,errorMessage,confirm:confirmMessage,language:()=>language};
 })();
 globalThis.fsLocale=fsLocale;

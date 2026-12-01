@@ -6,9 +6,19 @@ const js=readFileSync(new URL('../public/i18n.js',import.meta.url),'utf8');
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const catalog=readFileSync(new URL('../public/i18n-catalog.js',import.meta.url),'utf8');
 const locale=runInNewContext(catalog+'\n'+js+'\nfsLocale;');
-test('Russian default, English and German translation, unknown text is untouched',()=>{
- assert.equal(locale.load({getItem:()=>null}),'ru');
- assert.equal(locale.load({getItem:()=> 'xx'}),'ru');
+test('Browser language detection, translation and untouched user text',()=>{
+ assert.equal(locale.load({getItem:()=>null},['de-DE']),'de');
+ assert.equal(locale.load({getItem:()=> 'xx'},['fr-FR']),'en');
+ assert.equal(locale.detect(['ru-RU']),'ru');
+ assert.equal(locale.detect(['en-GB']),'en');
+ assert.equal(locale.detect(['de-AT']),'de');
+ assert.equal(locale.detect(['fr-FR','de-CH','en-US']),'de');
+ assert.equal(locale.detect(['en-US','de-DE']),'en');
+ assert.equal(locale.detect(['pt-BR','ja-JP']),'en');
+ assert.equal(locale.detect([],'ru-RU'),'ru');
+ assert.equal(locale.detect([null,42,'DE-de']),'de');
+ assert.equal(locale.detect([],''),'en');
+ assert.equal(locale.load({getItem:()=> 'ru'},['de-DE']),'ru');
  assert.equal(locale.translate('Подключить устройство','en'),'Connect device');
  assert.equal(locale.translate('Подключить устройство','de'),'Gerät verbinden');
  assert.equal(locale.translate('Подключить устройство','ru'),'Подключить устройство');
@@ -21,7 +31,8 @@ test('Language preference round trips and storage failure is safe',()=>{
  assert.equal(locale.load(storage),'de');
  assert.equal(locale.save(storage,'unknown'),true);
  assert.equal(locale.load(storage),'ru');
- assert.equal(locale.load(undefined),'ru');
+ assert.equal(locale.load(undefined,['de-DE']),'de');
+ assert.equal(locale.load({getItem(){throw Error('storage denied');}},['ru-RU']),'ru');
  assert.equal(locale.save(undefined,'en'),false);
 });
 test('All original static Russian text and attributes have both translations',()=>{

@@ -20,8 +20,8 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && inputs.confirm_live) ||
-       (github.event_name == 'push' && github.event.before == '6d8787277f59e282bc162a287a835259f78fe3df' &&
-        github.event.head_commit.message == 'Release Flasher Studio v0.2.77 fix connection picker visibility'))
+       (github.event_name == 'push' && github.event.before == '63bf4757465e9b25f8f364c863a9cae941dee3e8' &&
+        github.event.head_commit.message == 'Release Flasher Studio v0.2.78 automatic interface language'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

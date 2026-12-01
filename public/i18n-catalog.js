@@ -8487,5 +8487,13 @@ const FS_I18N_MESSAGES = {
   "Войди в системный загрузчик STM32 (Boot mode).": {
     "en": "Enter the STM32 system bootloader (Boot mode).",
     "de": "STM32-Systembootloader starten (Boot-Modus)."
+  },
+  "Flasher Studio · v0.2.78. Универсальная облачная сборка, USB/UART-программирование (первый аппаратный релиз).": {
+    "en": "Flasher Studio · v0.2.78. Universal cloud builds, USB/UART programming (first hardware release).",
+    "de": "Flasher Studio · v0.2.78. Universelle Cloud-Builds, USB/UART-Programmierung (erste Hardware-Version)."
+  },
+  "При первом открытии язык выбирается автоматически. Ручной выбор сохраняется на этом устройстве.": {
+    "en": "The language is selected automatically on first launch. Your manual choice is saved on this device.",
+    "de": "Beim ersten Öffnen wird die Sprache automatisch gewählt. Deine manuelle Auswahl wird auf diesem Gerät gespeichert."
   }
 };
