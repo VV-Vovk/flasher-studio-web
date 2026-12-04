@@ -8567,5 +8567,129 @@ const FS_I18N_MESSAGES = {
   "Оставь стандартный объём, если не знаешь размер Flash.": {
     "en": "Keep the default if you don't know the Flash size.",
     "de": "Standard beibehalten, wenn die Flash-Größe unbekannt ist."
+  },
+  "Flasher Studio · v0.2.80. Универсальная облачная сборка, USB/UART-программирование (первый аппаратный релиз).": {
+    "en": "Flasher Studio · v0.2.80. Universal cloud builds, USB/UART programming (first hardware release).",
+    "de": "Flasher Studio · v0.2.80. Universelle Cloud-Builds, USB/UART-Programmierung (erste Hardware-Version)."
+  },
+  "Сохранить сборку в проект": {
+    "en": "Save build to project",
+    "de": "Build im Projekt speichern"
+  },
+  "Выбери проект": {
+    "en": "Select a project",
+    "de": "Projekt auswählen"
+  },
+  "Версия прошивки": {
+    "en": "Firmware version",
+    "de": "Firmware-Version"
+  },
+  "Последовательный порт (Serial)": {
+    "en": "Serial port",
+    "de": "Serielle Schnittstelle (Serial)"
+  },
+  "По умолчанию для платы": {
+    "en": "Board default",
+    "de": "Platinenstandard"
+  },
+  "Встроенный USB": {
+    "en": "Built-in USB",
+    "de": "Integriertes USB"
+  },
+  "UART (TX/RX)": {
+    "en": "UART (TX/RX)",
+    "de": "UART (TX/RX)"
+  },
+  "Для платы с прямым USB выбери встроенный USB. Для внешнего USB-UART преобразователя — UART.": {
+    "en": "For a board with direct USB, choose built-in USB. For an external USB-UART bridge, choose UART.",
+    "de": "Bei direktem USB integriertes USB wählen. Für einen externen USB-UART-Wandler UART wählen."
+  },
+  "Сохранить настройки устройства": {
+    "en": "Keep device settings",
+    "de": "Geräteeinstellungen behalten"
+  },
+  "Только приложение. Требуется совпадающая разметка и загрузчик, один раздел приложения.": {
+    "en": "Application only. Matching partition table and bootloader, with one application partition, required.",
+    "de": "Nur Anwendung. Identische Partitionstabelle und Bootloader sowie eine einzige Anwendungspartition erforderlich."
+  },
+  "Дополнительное чтение Flash после записи. Проверка передачи остаётся включённой.": {
+    "en": "Additional Flash readback after writing. Transfer verification stays enabled.",
+    "de": "Zusätzliches Auslesen des Flash nach dem Schreiben. Übertragungsprüfung bleibt aktiv."
+  },
+  "Только приложение (с настройками)": {
+    "en": "Application only (keep settings)",
+    "de": "Nur Anwendung (Einstellungen behalten)"
+  },
+  "Сохранение полного локального образа требует проверки полной записи.": {
+    "en": "Archiving a full local image requires verification of a full write.",
+    "de": "Das Archivieren eines vollständigen lokalen Images erfordert eine verifizierte vollständige Programmierung."
+  },
+  "Будет записано только приложение. Разметка и загрузчик совпадают.": {
+    "en": "Only the application will be written. Partition table and bootloader match.",
+    "de": "Nur die Anwendung wird geschrieben. Partitionstabelle und Bootloader stimmen überein."
+  },
+  "Запись завершена без дополнительного чтения Flash. Закрываю USB — пока не нажимай RESET.": {
+    "en": "Write completed without additional Flash readback. Closing USB — do not press RESET yet.",
+    "de": "Schreiben ohne zusätzliches Flash-Auslesen abgeschlossen. USB wird geschlossen — RESET noch nicht drücken."
+  },
+  "Запись завершена без readback · USB закрыт": {
+    "en": "Write completed without readback · USB closed",
+    "de": "Schreiben ohne Readback abgeschlossen · USB geschlossen"
+  },
+  "Запись завершена без readback · USB не закрыт": {
+    "en": "Write completed without readback · USB not closed",
+    "de": "Schreiben ohne Readback abgeschlossen · USB nicht geschlossen"
+  },
+  "ESP8266: режим сохранения настроек недоступен": {
+    "en": "ESP8266: keep-settings mode unavailable",
+    "de": "ESP8266: Modus zum Behalten der Einstellungen nicht verfügbar"
+  },
+  "ESP: нет таблицы разделов": {
+    "en": "ESP: no partition table",
+    "de": "ESP: Keine Partitionstabelle"
+  },
+  "ESP: неверная таблица разделов": {
+    "en": "ESP: invalid partition table",
+    "de": "ESP: Ungültige Partitionstabelle"
+  },
+  "ESP: неверные границы разделов": {
+    "en": "ESP: invalid partition boundaries",
+    "de": "ESP: Ungültige Partitionsgrenzen"
+  },
+  "ESP: разделы пересекаются": {
+    "en": "ESP: overlapping partitions",
+    "de": "ESP: Überlappende Partitionen"
+  },
+  "ESP: сохранение настроек поддерживает только один стандартный раздел приложения": {
+    "en": "ESP: keeping settings requires a single standard application partition",
+    "de": "ESP: Einstellungen können nur bei einer einzigen Standard-Anwendungspartition behalten werden"
+  },
+  "ESP: неверный образ приложения": {
+    "en": "ESP: invalid application image",
+    "de": "ESP: Ungültiges Anwendungsimage"
+  },
+  "ESP: повреждён образ приложения": {
+    "en": "ESP: corrupted application image",
+    "de": "ESP: Beschädigtes Anwendungsimage"
+  },
+  "ESP: неподдерживаемый размер или формат приложения": {
+    "en": "ESP: unsupported application size or format",
+    "de": "ESP: Nicht unterstützte Anwendungsgröße oder Format"
+  },
+  "ESP: чтение разметки недоступно": {
+    "en": "ESP: partition read unavailable",
+    "de": "ESP: Partitionstabelle kann nicht gelesen werden"
+  },
+  "ESP: разметка Flash отличается. Настройки не изменены": {
+    "en": "ESP: Flash layout differs. Settings unchanged",
+    "de": "ESP: Flash-Layout weicht ab. Einstellungen unverändert"
+  },
+  "ESP: загрузчик отличается. Настройки не изменены": {
+    "en": "ESP: bootloader differs. Settings unchanged",
+    "de": "ESP: Bootloader weicht ab. Einstellungen unverändert"
+  },
+  "ESP: для сохранения настроек нужна прошивка именно выбранной платы": {
+    "en": "ESP: keeping settings requires firmware for the exact selected board",
+    "de": "ESP: Zum Behalten der Einstellungen ist Firmware für die exakt ausgewählte Platine erforderlich"
   }
 };

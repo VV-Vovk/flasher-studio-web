@@ -20,8 +20,8 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && inputs.confirm_live) ||
-       (github.event_name == 'push' && github.event.before == '8a7bc33048fe502ee165d3adcb0e4b82e857da2a' &&
-        github.event.head_commit.message == 'Release Flasher Studio v0.2.79 simple ESP32 build settings'))
+       (github.event_name == 'push' && github.event.before == '7aa5d159f7dc06f35524a92fb00fb6adc792d5fc' &&
+        github.event.head_commit.message == 'Release Flasher Studio v0.2.80 safe ESP update and build destination'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

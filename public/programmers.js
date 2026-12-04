@@ -151,6 +151,63 @@ export async function espProgram(session,bytes,vendor,progress){
  await session.loader.writeFlash({fileArray:[{data:bytes,address:0}],flashMode:'keep',flashFreq:'keep',flashSize:'keep',eraseAll:false,compress:true,calculateMD5Hash:vendor.md5,reportProgress:(_idx,done,total)=>progress(done/total)});
 }
 
+// Conservative USB update: only an unambiguous single application partition.
+// Never fall back to a full image when a preserve-settings check fails.
+export function espPreservePlan(session,merged){
+ validateEspMergedImage(session,merged,{crossBoard:true});
+ if(session.chip==='esp8266')throw Error('ESP8266: режим сохранения настроек недоступен');
+ const table=merged.slice(0x8000,0x9000);
+ if(table.length!==4096)throw Error('ESP: нет таблицы разделов');
+ const rows=[],labels=new Set();let ended=false;
+ for(let p=0;p<0xc00;p+=32){
+  const v=new DataView(table.buffer,table.byteOffset+p,32),magic=v.getUint16(0,true);
+  if(magic===0xffff||magic===0xebeb){ended=true;break;}
+  if(magic!==0x50aa)throw Error('ESP: неверная таблица разделов');
+  const type=table[p+2],subtype=table[p+3],offset=v.getUint32(4,true),size=v.getUint32(8,true),flags=v.getUint32(28,true);
+  const label=String.fromCharCode(...table.subarray(p+12,p+28)).split(String.fromCharCode(0))[0];
+  if(!label||labels.has(label)||!size||offset<0x9000||offset%4096||size%4096||offset+size>session.flash)throw Error('ESP: неверные границы разделов');
+  labels.add(label);rows.push({type,subtype,offset,size,flags});
+ }
+ if(!ended||!rows.length)throw Error('ESP: неверная таблица разделов');
+ const sorted=rows.slice().sort((a,b)=>a.offset-b.offset);
+ if(sorted.some((r,i)=>i>0&&sorted[i-1].offset+sorted[i-1].size>r.offset))throw Error('ESP: разделы пересекаются');
+ const apps=rows.filter(r=>r.type===0);
+ if(apps.length!==1||![0,16].includes(apps[0].subtype)||apps[0].offset!==0x10000||apps[0].flags!==0)throw Error('ESP: сохранение настроек поддерживает только один стандартный раздел приложения');
+ const app=apps[0],source=merged.subarray(app.offset,Math.min(merged.length,app.offset+app.size));
+ if(source.length<36||source[0]!==0xe9||source[1]<1||source[1]>16)throw Error('ESP: неверный образ приложения');
+ let end=24;
+ const v=new DataView(source.buffer,source.byteOffset,source.byteLength);
+ for(let i=0;i<source[1];i++){
+  if(end+8>source.length)throw Error('ESP: повреждён образ приложения');
+  end+=8+v.getUint32(end+4,true);
+  if(end>source.length)throw Error('ESP: повреждён образ приложения');
+ }
+ end=Math.ceil((end+1)/16)*16+(source[23]===1?32:0);
+ if(end>source.length||Math.ceil(end/4096)*4096>app.size||!source.subarray(end).every(b=>b===255))throw Error('ESP: неподдерживаемый размер или формат приложения');
+ const bytes=source.slice(0,end);
+ validateRecoveryApp(bytes,session.chip,app.size);
+ const bootOffset=['esp32','esp32s2'].includes(session.chip)?0x1000:0;
+ return {address:app.offset,bytes,table,bootOffset,boot:merged.slice(bootOffset,0x8000)};
+}
+export async function espPreparePreserved(session,merged){
+ const p=espPreservePlan(session,merged);
+ if(typeof session.loader.readFlash!=='function')throw Error('ESP: чтение разметки недоступно');
+ espLifecycle.assertLive(session);
+ const table=await session.loader.readFlash(0x8000,4096);
+ if(!(table instanceof Uint8Array)||!eq(table,p.table))throw Error('ESP: разметка Flash отличается. Настройки не изменены');
+ const boot=await session.loader.readFlash(p.bootOffset,p.boot.length);
+ if(!(boot instanceof Uint8Array)||!eq(boot,p.boot))throw Error('ESP: загрузчик отличается. Настройки не изменены');
+ espLifecycle.assertLive(session);
+ return p;
+}
+export async function espProgramPreserved(session,p,vendor,progress){
+ // Revalidate the exact region and matching live table/bootloader immediately
+ // before writing, using a fresh plan from the caller's validated merged image.
+ const prepared=await espPreparePreserved(session,p);
+ await session.loader.writeFlash({fileArray:[{data:prepared.bytes,address:prepared.address}],flashMode:'keep',flashFreq:'keep',flashSize:'keep',eraseAll:false,compress:true,calculateMD5Hash:vendor.md5,reportProgress:(_idx,done,total)=>progress(done/total)});
+ return prepared;
+}
+
 const RECOVERY_SERVICE='6d960001-b5a3-4b80-a6d8-983a7ad72f11',RECOVERY_CMD='6d960002-b5a3-4b80-a6d8-983a7ad72f11',RECOVERY_STATUS='6d960003-b5a3-4b80-a6d8-983a7ad72f11';
 const ESP_IDS={esp32:0,esp32s2:2,esp32c3:5,esp32s3:9,esp32c6:13,esp32h2:16};
 export function validateRecoveryApp(bytes,chip,max){if(!(bytes instanceof Uint8Array)||bytes.length<36||bytes.length>max||bytes[0]!==0xe9)throw Error('Требуется ESP app-only BIN подходящего размера');const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);if(view.getUint16(12,true)!==ESP_IDS[chip]||!Object.hasOwn(ESP_IDS,chip))throw Error('ESP chip ID не совпадает');if(view.getUint32(32,true)!==0xabcd5432)throw Error('Не найден ESP app descriptor. Merged BIN и bootloader недопустимы');let n=bytes[1],p=24;if(n<1||n>16)throw Error('Некорректные сегменты ESP');for(let i=0;i<n;i++){if(p+8>bytes.length)throw Error('Повреждён сегмент');let len=view.getUint32(p+4,true);p+=8+len;if(p>bytes.length)throw Error('Сегмент вне образа');}p=Math.ceil((p+1)/16)*16+(bytes[23]===1?32:0);if(p!==bytes.length)throw Error('Размер app-only образа не соответствует сегментам; merged/подписанные образы запрещены');}

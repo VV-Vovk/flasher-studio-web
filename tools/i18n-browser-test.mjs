@@ -56,9 +56,15 @@ let browser;try{
  await ep.locator('#selectItems17 button').filter({hasText:/^4 MB/}).click();
  await ep.locator('#espMemory79 + button.picker17').click();
  await ep.locator('#selectItems17 button').filter({hasText:'Максимальная'}).click();
- await ep.locator('#espCdc79').check();
+ await ep.locator('#espCdc79 + button.picker17').click();
+ await ep.locator('#selectItems17 button').filter({hasText:'Встроенный USB'}).click();
  const expected='esp32:esp32:esp32c3:PartitionScheme=huge_app,CDCOnBoot=cdc,FlashSize=4M';
  assert.equal(await ep.evaluate(()=>realPlan().fqbn),expected);
+ await ep.locator('#espCdc79 + button.picker17').click();
+ await ep.locator('#selectItems17 button').filter({hasText:'UART (TX/RX)'}).click();
+ assert.equal(await ep.evaluate(()=>realPlan().fqbn),expected.replace('CDCOnBoot=cdc','CDCOnBoot=default'));
+ await ep.locator('#espCdc79 + button.picker17').click();
+ await ep.locator('#selectItems17 button').filter({hasText:'Встроенный USB'}).click();
  assert.match(await ep.locator('#espMemoryHint79').textContent(),/OTA/);
  assert.equal(await ep.evaluate(()=>espBuildFqbn79('ESP32',{flash:'4M',memory:'huge_app',cdc:true})),'esp32:esp32:esp32:PartitionScheme=huge_app,FlashSize=4M');
  assert.equal(await ep.evaluate(()=>espBuildFqbn79('ESP32-C3',{flash:'4M',memory:'default_8MB',cdc:false})),'esp32:esp32:esp32c3:FlashSize=4M');
@@ -76,6 +82,36 @@ let browser;try{
  await chooseEsp();assert.equal(await ep.evaluate(()=>realPlan().fqbn),expected);
  await ep.locator('#espReset79').click();
  assert.equal(await ep.evaluate(()=>realPlan().fqbn),'esp32:esp32:esp32c3');
+ // Pre-build project selection: existing projects hide the new name field.
+ await ep.evaluate(()=>{
+  lib=[{id:'p1-v1',projectId:'p1',name:'Workplace Monitor',version:'1.0.0',board:'ESP32-C3 Super Mini',chip:'ESP32-C3',family:'ESP32',createdAt:100}];
+  $('nameWrap').hidden=false;file=new File(['void setup(){} void loop(){}'],'WorkplaceMonitor-v2.ino');$('project').value='WorkplaceMonitor-v2';liveControls();
+ });
+ assert.ok(await ep.locator('#compile').isDisabled());
+ await ep.locator('#buildProject80 + button.picker17').click();
+ await ep.locator('#selectItems17 button').filter({hasText:'Workplace Monitor'}).click();
+ assert.ok(await ep.locator('#project').isHidden());
+ assert.equal(await ep.locator('#buildVersion80').inputValue(),'1.0.1');
+ await ep.locator('#buildVersion80').fill('2.0.0-rc.4');
+ const prepared=await ep.evaluate(()=>{
+  const oldClient=liveClient,oldConfirm=$('saveConfirm13').onclick;let result;
+  liveClient=()=>({});$('saveConfirm13').onclick=()=>{result=[$('saveProjectPick13').value,$('saveName13').value,$('saveVersion13').value,saveDialog13.open];};
+  try{$('compile').click();return result;}finally{liveClient=oldClient;$('saveConfirm13').onclick=oldConfirm;}
+ });
+ assert.deepEqual(prepared,['p1','Workplace Monitor','2.0.0-rc.4',false]);
+ await ep.locator('#buildProject80 + button.picker17').click();
+ await ep.locator('#selectItems17 button').filter({hasText:'Новый проект'}).click();
+ assert.ok(await ep.locator('#project').isVisible());
+ assert.equal(await ep.locator('#buildVersion80').inputValue(),'1.0.0');
+ await ep.evaluate(()=>{hw={kind:'esp',chip:'esp32c3'};flashOptions80();});
+ assert.ok(await ep.locator('#verify80').isEnabled());
+ assert.equal(await ep.locator('#preserve80').isChecked(),true);
+ await ep.evaluate(()=>{$('verify80').checked=false;$('verify80').dispatchEvent(new Event('change'));});
+ assert.equal(await ep.locator('#flash').textContent(),'Записать прошивку');
+ assert.ok(await ep.locator('#saveLocal66').isDisabled());
+ await ep.evaluate(()=>{hw=null;flashOptions80();});
+ assert.ok(await ep.locator('#verify80').isDisabled());
+ assert.equal(await ep.locator('#verify80').isChecked(),true);
  assert.deepEqual(espErrors,[]);
  await espContext.close();
  const page=await browser.newPage({locale:'ru-RU',viewport:{width:430,height:900},serviceWorkers:'block'});
