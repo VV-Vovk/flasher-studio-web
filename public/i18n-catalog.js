@@ -8495,5 +8495,77 @@ const FS_I18N_MESSAGES = {
   "При первом открытии язык выбирается автоматически. Ручной выбор сохраняется на этом устройстве.": {
     "en": "The language is selected automatically on first launch. Your manual choice is saved on this device.",
     "de": "Beim ersten Öffnen wird die Sprache automatisch gewählt. Deine manuelle Auswahl wird auf diesem Gerät gespeichert."
+  },
+  "Flasher Studio · v0.2.79. Универсальная облачная сборка, USB/UART-программирование (первый аппаратный релиз).": {
+    "en": "Flasher Studio · v0.2.79. Universal cloud builds, USB/UART programming (first hardware release).",
+    "de": "Flasher Studio · v0.2.79. Universelle Cloud-Builds, USB/UART-Programmierung (erste Hardware-Version)."
+  },
+  "Объём Flash на плате": {
+    "en": "Flash size on board",
+    "de": "Flash-Größe der Platine"
+  },
+  "Память для программы": {
+    "en": "Program space",
+    "de": "Programmspeicher"
+  },
+  "Использовать встроенный USB для Serial": {
+    "en": "Use built-in USB for Serial",
+    "de": "Integriertes USB für Serial verwenden"
+  },
+  "Включи, если Serial должен работать через встроенный USB микроконтроллера.": {
+    "en": "Enable if Serial should use the microcontroller's built-in USB.",
+    "de": "Aktivieren, wenn Serial das integrierte USB des Mikrocontrollers nutzen soll."
+  },
+  "Ручной FQBN имеет приоритет. Очисти его в расширенных настройках, чтобы использовать эти параметры.": {
+    "en": "Manual FQBN takes priority. Clear it in advanced settings to use these options.",
+    "de": "Manuelle FQBN hat Vorrang. In den erweiterten Einstellungen löschen, um diese Optionen zu nutzen."
+  },
+  "Стандартные параметры": {
+    "en": "Restore defaults",
+    "de": "Standardwerte wiederherstellen"
+  },
+  "Стандартная · 1,25 МиБ, OTA": {
+    "en": "Standard · 1.25 MiB, OTA",
+    "de": "Standard · 1,25 MiB, OTA"
+  },
+  "Больше памяти с OTA · 1,875 МиБ": {
+    "en": "More space with OTA · 1.875 MiB",
+    "de": "Mehr Speicher mit OTA · 1,875 MiB"
+  },
+  "Большая · 2 МиБ, без OTA": {
+    "en": "Large · 2 MiB, no OTA",
+    "de": "Groß · 2 MiB, ohne OTA"
+  },
+  "Максимальная · 3 МиБ, без OTA": {
+    "en": "Maximum (4 MB layout) · 3 MiB, no OTA",
+    "de": "Maximum (4-MB-Layout) · 3 MiB, ohne OTA"
+  },
+  "Для Flash от 8 МБ · 3,1875 МиБ, OTA": {
+    "en": "For 8 MB+ Flash · 3.1875 MiB, OTA",
+    "de": "Für Flash ab 8 MB · 3,1875 MiB, OTA"
+  },
+  "Для Flash от 16 МБ · 3 МиБ, OTA, FATFS": {
+    "en": "For 16 MB+ Flash · 3 MiB, OTA, FATFS",
+    "de": "Für Flash ab 16 MB · 3 MiB, OTA, FATFS"
+  },
+  "По умолчанию (4 МБ)": {
+    "en": "Default (4 MB)",
+    "de": "Standard (4 MB)"
+  },
+  "Обычное обновление по Wi-Fi (OTA) недоступно.": {
+    "en": "Standard Wi-Fi updates (OTA) are unavailable.",
+    "de": "Normale WLAN-Updates (OTA) sind nicht verfügbar."
+  },
+  "Меньше места для файлов в памяти платы.": {
+    "en": "Less space for files on the board.",
+    "de": "Weniger Platz für Dateien auf der Platine."
+  },
+  "Эта разметка использует первые 4 МБ Flash.": {
+    "en": "This layout uses the first 4 MB of Flash.",
+    "de": "Dieses Layout nutzt die ersten 4 MB des Flash."
+  },
+  "Оставь стандартный объём, если не знаешь размер Flash.": {
+    "en": "Keep the default if you don't know the Flash size.",
+    "de": "Standard beibehalten, wenn die Flash-Größe unbekannt ist."
   }
 };
