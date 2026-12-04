@@ -8568,9 +8568,9 @@ const FS_I18N_MESSAGES = {
     "en": "Keep the default if you don't know the Flash size.",
     "de": "Standard beibehalten, wenn die Flash-Größe unbekannt ist."
   },
-  "Flasher Studio · v0.2.80. Универсальная облачная сборка, USB/UART-программирование (первый аппаратный релиз).": {
-    "en": "Flasher Studio · v0.2.80. Universal cloud builds, USB/UART programming (first hardware release).",
-    "de": "Flasher Studio · v0.2.80. Universelle Cloud-Builds, USB/UART-Programmierung (erste Hardware-Version)."
+  "Flasher Studio · v0.2.81. Универсальная облачная сборка, USB/UART-программирование (первый аппаратный релиз).": {
+    "en": "Flasher Studio · v0.2.81. Universal cloud builds, USB/UART programming (first hardware release).",
+    "de": "Flasher Studio · v0.2.81. Universelle Cloud-Builds, USB/UART-Programmierung (erste Hardware-Version)."
   },
   "Сохранить сборку в проект": {
     "en": "Save build to project",

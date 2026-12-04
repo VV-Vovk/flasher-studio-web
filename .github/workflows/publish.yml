@@ -20,8 +20,8 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && inputs.confirm_live) ||
-       (github.event_name == 'push' && github.event.before == '7aa5d159f7dc06f35524a92fb00fb6adc792d5fc' &&
-        github.event.head_commit.message == 'Release Flasher Studio v0.2.80 safe ESP update and build destination'))
+       (github.event_name == 'push' && github.event.before == 'c783b9f273b7f59059d526a2be35c83eb30673d8' &&
+        github.event.head_commit.message == 'Release Flasher Studio v0.2.81 responsive desktop workspace'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

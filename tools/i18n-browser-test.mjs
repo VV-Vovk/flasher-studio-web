@@ -34,6 +34,74 @@ let browser;try{
   assert.deepEqual(errs,[]);
   await fresh.close();
  }
+
+ // Responsive workspace: real app, all views, both themes, all three locales.
+ for(const [width,height] of [[390,844],[980,900],[1366,768],[1920,1080]]){
+  const desk=await browser.newPage({locale:'ru-RU',viewport:{width,height},serviceWorkers:'block'});
+  const errors=[];desk.on('pageerror',e=>errors.push(e.message));
+  await desk.goto(startupOrigin);
+  await desk.waitForFunction(()=>document.querySelectorAll('#nav button').length===5&&!!document.getElementById('nativePanel75'));
+  const wide=width>=900;
+  const layout=()=>desk.evaluate(()=>{
+   const root=document.querySelector('#device>.layout'),nav=document.querySelector('#nav');
+   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom};};
+   return {columns:root.querySelectorAll(':scope>.desktop-col81').length,
+    nav:rect(nav),connection:rect(document.getElementById('deviceTarget74').closest('.panel')),
+    info:rect(document.getElementById('deviceInfo12')),saved:rect(document.getElementById('openMyDevices16')),
+    flash:rect(document.getElementById('flashSource').closest('.panel')),
+    extra:rect(document.getElementById('nativePanel75')),overflow:document.documentElement.scrollWidth>innerWidth};
+  });
+  const switchView=async name=>{await desk.locator('#nav button[data-view='+name+']').click();await desk.locator('#'+name).waitFor({state:'visible'});};
+  await switchView('device');
+  const g=await layout();
+  assert.equal(g.columns,wide?2:0);
+  assert.equal(g.overflow,false);
+  if(wide){
+   assert.ok(g.nav.y<150&&g.nav.w<250);
+   assert.ok(Math.abs(g.connection.y-g.flash.y)<3,'Connection and flashing should start on the same row');
+   assert.ok(g.flash.x>g.connection.x+g.connection.w);
+   assert.ok(Math.abs(g.info.y-g.connection.b-14)<3,'No empty gap below connection');
+   assert.ok(Math.abs(g.saved.y-g.info.b-14)<3,'Independent left column');
+   assert.ok(Math.abs(g.extra.y-g.flash.b-14)<3,'Independent right column');
+   await desk.locator('#infoFold17 > summary').click();
+   const expanded=await layout();
+   assert.ok(Math.abs(expanded.saved.y-expanded.info.b-14)<3);
+   await desk.locator('#infoFold17 > summary').click();
+  }else{
+   assert.ok(g.nav.y>height-100&&g.nav.w>=width-1);
+   assert.ok(g.saved.y<g.connection.y&&g.connection.y<g.info.y&&g.info.y<g.flash.y);
+  }
+  await switchView('build');
+  assert.equal(await desk.locator('#build .desktop-col81').count(),wide?2:0);
+  await switchView('library');
+  await switchView('monitor');
+  const monitorWidth=await desk.locator('#monText').evaluate(e=>e.getBoundingClientRect().width);
+  assert.ok(monitorWidth>(wide?500:250));
+  await switchView('settings');
+  for(const locale of ['en','de','ru']){
+   await desk.locator('#fsLanguage').selectOption(locale);
+   await desk.locator('#theme button[data-theme=light]').click();
+   await switchView('device');
+   assert.equal((await layout()).overflow,false);
+   await switchView('settings');
+   await desk.locator('#theme button[data-theme=dark]').click();
+  }
+  if(wide){
+   await switchView('device');
+   await desk.setViewportSize({width:390,height:844});
+   await desk.waitForFunction(()=>!document.querySelector('#device .desktop-col81'));
+   const mobile=await layout();
+   assert.ok(mobile.saved.y<mobile.connection.y&&mobile.connection.y<mobile.info.y&&mobile.info.y<mobile.flash.y);
+   assert.equal(mobile.overflow,false);
+   await desk.setViewportSize({width,height});
+   await desk.waitForFunction(()=>document.querySelectorAll('#device>.layout>.desktop-col81').length===2);
+   assert.equal((await layout()).overflow,false);
+  }
+  assert.deepEqual(errors,[]);
+  await desk.close();
+ }
+ console.log('Responsive workspace: mobile / desktop, resizing, independent columns, RU/EN/DE and themes passed');
+
  const secondary=await browser.newContext({locale:'fr-FR',serviceWorkers:'block'});
  await secondary.addInitScript(()=>Object.defineProperty(navigator,'languages',{get:()=>['fr-FR','de-AT','en-GB']}));
  const secondaryPage=await secondary.newPage();await secondaryPage.goto(startupOrigin);
